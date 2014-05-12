@@ -33,18 +33,19 @@ the workers. The purpose of them is:
 - The **server** creates the `dbname` if needed and creates all the needed collections.
   The most important collections are:
 
-      - `dbname.task` stores information about the current task and its status. At the end
-        of the execution statistics about time needed for Map and Reduce jobs will be written
-        in this collection.
-      - `dbname.map_jobs` stores as many elements as Map jobs you have defined in your **task**
+  - `dbname.task` stores information about the current task and its status. At the end
+  of the execution statistics about time needed for Map and Reduce jobs will be written
+  in this collection.
+
+  - `dbname.map_jobs` stores as many elements as Map jobs you have defined in your **task**
         function. The jobs are
         taken by the workers as soon as possible, and in a random fashion. It is not possible
         (currently) to define how jobs will be distributed. Mappers take one job and execute
         your **map** function.
-      - `dbname.red_jobs` is the equivalent but with the Reduce jobs defined by your task.
+  - `dbname.red_jobs` is the equivalent but with the Reduce jobs defined by your task.
         This size depends on the keys returned by Mappers and how this keys are groupped by
         your **partition** function. Reducers take one job and execute your **reduce** function.
-      - `dbname.fs.files` and `dbname.fs.chunks` are the GridFS collections. The result of
+  - `dbname.fs.files` and `dbname.fs.chunks` are the GridFS collections. The result of
         your task will be stored there with filenames named `result.P???` where ??? is the
         number of the partition. So, will be as many GridFS files as partitions, and all
         the keys corresponding to one partition will be stored together. This data would be
