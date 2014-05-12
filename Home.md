@@ -32,6 +32,7 @@ the workers. The purpose of them is:
 
 - The **server** creates the `dbname` if needed and creates all the needed collections.
   The most important collections are:
+
       - `dbname.task` stores information about the current task and its status. At the end
         of the execution statistics about time needed for Map and Reduce jobs will be written
         in this collection.
@@ -49,6 +50,7 @@ the workers. The purpose of them is:
         the keys corresponding to one partition will be stored together. This data would be
         removed before the end of the execution depending on the result value of your
         **final** function.
+
 - The **workers**, which read from the `dbname.map_jobs` or `dbname.red_jobs` and execute
   the first available job. Mappers input depends in your task scripts,
   they use the (key,value)
