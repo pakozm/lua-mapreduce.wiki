@@ -2,4 +2,4 @@
 1. [The basis](TheBasis)
 2. [First steps](FirstSteps)
 3. [MapReduce server](MapReduceServer)
-4. [MapReducer worker](MapReduceWorker)
+4. [MapReduce worker](MapReduceWorker)
