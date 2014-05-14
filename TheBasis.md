@@ -7,12 +7,12 @@ to know:
 - A **connection string** which indicates the destination of all MongoDB queries.
 
 - A **database name** (denoted as `dbname`) which indicates the name of the collection
-  available for the Map-Reduce task. **Reusing** this collection is dangerous because
+  available for the MapReduce task. **Reusing** this collection is dangerous because
   Lua-MapReduce could delete your data.
 
-- A **Map-Reduce task** given in the form of multiple Lua modules. It is possible to write
+- A **MapReduce task** given in the form of multiple Lua modules. It is possible to write
   all the task in one Lua script, but you need to provide the same Lua module for every
-  Map-Reduce function.
+  MapReduce function.
 
 - Optionally the **authentication credentials** (denoted as `auth`)
   if you need to authorize the connection for
@@ -25,16 +25,16 @@ the workers. The purpose of them is:
   The most important collections are:
 
   - `dbname.task` stores information about the current task and its status. At the end
-  of the execution statistics about time needed for Map and Reduce jobs will be written
+  of the execution statistics about time needed for map and reduce jobs will be written
   in this collection.
 
-  - `dbname.map_jobs` stores as many elements as Map jobs you have defined in your **task**
+  - `dbname.map_jobs` stores as many elements as map jobs you have defined in your **task**
         function. The jobs are
         taken by the workers as soon as possible, and in a random fashion. It is not possible
         (currently) to define how jobs will be distributed. Mappers take one job and execute
         your **map** function.
-  - `dbname.red_jobs` is the equivalent but with the Reduce jobs defined by your task.
-        This size depends on the keys returned by Mappers and how this keys are groupped by
+  - `dbname.red_jobs` is the equivalent but with the reduce jobs defined by your task.
+        This size depends on the keys returned by mappers and how this keys are groupped by
         your **partition** function. Reducers take one job and execute your **reduce** function.
   - `dbname.fs.files` and `dbname.fs.chunks` are the GridFS collections. The result of
         your task will be stored there with filenames named `result.P???` where ??? is the
@@ -51,8 +51,8 @@ the workers. The purpose of them is:
   This storage could be the GridFS
   collection (which could be sharded if you do that using MongoShell), a shared file system
   path or a local file system path with scp+public_keys for synchronization. Mappers result
-  will be partitioned following your partition function. Reducers will take Mappers result.
-  At most, a reducer could read its input from as many intermediate files as Map jobs are
+  will be partitioned following your partition function. Reducers will take mappers result.
+  At most, a reducer could read its input from as many intermediate files as map jobs are
   defined in your task. All this input files will be merged in order to combine together
   all the values available for one key. Reducers result is directly stored at the GridFS
   collection in the definitive result files.

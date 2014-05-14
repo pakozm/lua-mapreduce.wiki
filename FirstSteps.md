@@ -2,9 +2,9 @@
 
 Two Lua scripts have been prepared for fast running of the software.
 
-- `execute_server.lua` runs the master server for your map-reduce operation.
+- `execute_server.lua` runs the master server for your MapReduce operation.
   Only **one instance** of this script is needed. Note that this software
-  receives the **map-reduce task** splitted into several Lua modules. These
+  receives the **MapReduce task** splitted into several Lua modules. These
   modules had to be visible in the `LUA_PATH` of the server and all the workers
   that you execute. This script receives 7 mandatory arguments:
   
@@ -17,8 +17,8 @@ Two Lua scripts have been prepared for fast running of the software.
     7. A Lua module which contains the **final** function data.
 
 - `execute_worker.lua` runs the worker, which is configured by default to
-  execute one map-reduce task and finish its operation. One task doesn't mean
-  one job. A **map-reduce task** is performed as several individual **map/reduce
+  execute one MapReduce task and finish its operation. One task doesn't mean
+  one job. A **MapReduce task** is performed as several individual **map/reduce
   jobs**. A worker waits until all the possible map or reduce jobs are completed
   to consider a task as finished. This script receives two arguments:
 
@@ -65,9 +65,9 @@ $ ./execute_example_worker.sh
 ...
 ```
 
-### Map-reduce task example: word-count
+### MapReduce task example: word-count
 
-The example is composed by one Lua module for each of the map-reduce functions,
+The example is composed by one Lua module for each of the MapReduce functions,
 and are available at the directory `examples/WordCount/`. All the modules has
 the same structure, they return a Lua table with two fields:
 
@@ -77,7 +77,7 @@ the same structure, they return a Lua table with two fields:
 - A function which implements the necessary Lua code for the operation. The name
   of the function is different for each operation.
 
-A map-reduce task is divided, at least, in the following modules:
+A MapReduce task is divided, at least, in the following modules:
 
 - **taskfn.lua** is the script which defines how the data is divided in order to
   create **map jobs**. The **taskfn** field is executed as a Lua *coroutine*, so,
@@ -171,10 +171,10 @@ return {
   Lua pairs iterator, and returns a boolean or a string indicating what to do
   next. If the returned value is true, the result data will be deleted from
   the GridFS collection. If the returned value is `false` or `nil`, the results
-  will be available after the execution of your Map-Reduce task at the corresponding
+  will be available after the execution of your MapReduce task at the corresponding
   GridFS collection. If the returned value is the string `"loop"`, the system will restart
   the computation from the begin, allowing to implement Machine Learning algorithms following
-  the Iterative Map-Reduce model.
+  the Iterative MapReduce model.
 
 ```Lua
 return {
