@@ -10,5 +10,5 @@ the MongoDB driver [luamongo 0.4](https://github.com/moai/luamongo).
 0. [Home](Home)
 1. [The basis](TheBasis)
 2. [First steps](FirstSteps)
-3. [MapReduce server](MapReducerServer)
-4. [MapReducer worker](MapReduceWorker)
+3. [MapReduce server](MapReduceServer)
+4. [MapReduce worker](MapReduceWorker)
