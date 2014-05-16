@@ -76,5 +76,65 @@ data in MongoDB or other shared resource, and generating a value with the
 location of the data. Every key,value pair is transformed in a map job which
 will be solved by one mapper host.
 
+```Lua
+function taskfn(emit)
+  emit(1,"/path/to/file1")
+  emit(2,"/path/to/file2")
+  ...
+  emit(N,"/path/to/fileN")
+end
+```
+
 ### Map function
 
+```Lua
+function mapfn(key,value,emit)
+  for line in io.lines(value) do
+    for w in line:gmatch("[^%s]+") do
+      emit(w,1)
+    end
+  end
+end
+```
+
+### Combiner function
+
+```Lua
+function combinerfn(key,values,emit)
+  local c = 0
+  for _,v in ipairs(values) do c = c + v end
+  emit(c)
+end
+```
+
+### Partition function
+
+```Lua
+local M = 10 -- Number of reducers
+function partitionfn(key)
+  local c = 0
+  for i=1,#key do c = ( (c%M) + key:byte(i) ) * 256 end
+  return c % M
+end
+```
+
+### Reducer function
+
+```Lua
+function reducerfn(key,values,emit)
+  local c = 0
+  for _,v in ipairs(values) do c = c + v end
+  emit(c)
+end
+```
+
+### Final function
+
+```Lua
+function finalfn(pairs_iterator)
+  for key,value in pairs_iterator do
+    print(value,key)
+  end
+  return true
+end
+```
