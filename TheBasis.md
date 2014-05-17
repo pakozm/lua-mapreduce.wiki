@@ -124,7 +124,7 @@ at all. This function receives a mapkey,values pair, where values is the grouped
 list of map emissions with same mapkey, and returns a list of values in the same
 domain:
 
-`combiner(k2,list(v2)) => list(v2)`
+`combinerfn(k2,list(v2)) => list(v2)`
 
 Usually combiner function returns only one value by doing some kind of
 reduction. Actually, combiner function could be the same as the reducer
@@ -144,7 +144,7 @@ mapkeys which are in the same partition will be processed by the same worker
 (doing several calls to reduce function). It receives a mapkey and returns a
 positive integer number:
 
-`partition(k2) => N+`
+`partitionfn(k2) => N+`
 
 Partition functions are defined as a hash function of the mapkey and a modulus
 operation to ensure that no more than M reducers will be needed.
@@ -162,7 +162,7 @@ end
 The reducer function takes a pair mapkey,mapvalues and produces zero or more
 emissions related with the given mapkey:
 
-`reduce(k2,list(v2)) => list(v3)`
+`reducefn(k2,list(v2)) => list(v3)`
 
 Reducer functions could be **associative**, **commutative** and/or
 **idempotent**. In case reduce function accomplish this properties, them had to
@@ -188,7 +188,7 @@ by reduce functions. Partition files are traversed sorted by partition number,
 and in every partition keys,values pairs are traversed sorted by key. Formally,
 final function computes:
 
-`final(list(k2,list(v3))) => { true, false or nil, "loop" }`
+`finalfn(list(k2,list(v3))) => { true, false or nil, "loop" }`
 
 The final function could return three values:
 
