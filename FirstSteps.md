@@ -232,8 +232,9 @@ lua execute_server.lua localhost wordcount \
 #### All task in one script
 
 It is possible to put all this modules together in one script. The
-`examples/WordCount/init.lua` scripts is an example of how to do that. In this
-case, the execution of the server will be done by the following shell-script:
+[examples/WordCount/init.lua](https://github.com/pakozm/lua-mapreduce/blob/master/examples/WordCount/init.lua)
+scripts is an example of how to do that. In this case, the execution of the
+server will be done by the following shell-script:
 
 ```
 lua execute_server.lua localhost wordcount \
