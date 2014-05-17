@@ -168,7 +168,7 @@ Reducer functions could be **associative**, **commutative** and/or
 **idempotent**. In case reduce function accomplish this properties, them had to
 be set as `true` when configuring the system, allowing to increase system
 performance. Because mapkeys are sorted before being stored at the corresponding
-partition file, reducers receives the keys sorted.
+partition file, reducers receive the keys sorted.
 
 
 ```Lua
