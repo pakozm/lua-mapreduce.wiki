@@ -10,11 +10,17 @@ Two Lua scripts have been prepared for fast running of the software.
   
     1. The connection string, normally `localhost` or `localhost:21707`.
     2. The name of the database where the work will be done.
-    3. A Lua module which contains the **task** function data.
-    4. A Lua module which contains the **map** function data.
-    5. A Lua module which contains the **partition** function data.
-    6. A Lua module which contains the **reduce** function data.
-    7. A Lua module which contains the **final** function data.
+    3. A Lua module which contains the **task** function.
+    4. A Lua module which contains the **map** function.
+    5. A Lua module which contains the **partition** function.
+    6. A Lua module which contains the **reduce** function.
+    7. A Lua module which contains the **final** function (**optional**, it
+       could be the string `nil`).
+    8. A Lua module which contains the **combiner** function (**optional**, it
+       could be `nil`).
+    9. A string indicating the intermediate **storage** (**optional**). The
+       valid values are `gridfs`, `shared` and `sshfs`. By default it is
+       `gridfs`.
 
 - `execute_worker.lua` runs the worker, which is configured by default to
   execute one MapReduce task and finish its operation. One task doesn't mean
@@ -77,11 +83,12 @@ the same structure, they return a Lua table with two fields:
 - A function which implements the necessary Lua code for the operation. The name
   of the function is different for each operation.
 
-A MapReduce task is divided, at least, in the following modules:
+
+The wordcount MapReduce task is divided, in the following modules:
 
 - **taskfn.lua** is the script which defines how the data is divided in order to
-  create **map jobs**. The **taskfn** field is executed as a Lua *coroutine*, so,
-  every map job will be created by calling `corotuine.yield(key,value)`.
+  create **map jobs**. Every map job will be created by calling
+  `emit(key,value)`.
 
 ```Lua
 -- arg is for configuration purposes, it is allowed in any of the scripts
@@ -90,11 +97,11 @@ local init = function(arg)
 end
 return {
   init = init,
-  taskfn = function()
-    coroutine.yield(1,"mapreduce/server.lua")
-    coroutine.yield(2,"mapreduce/worker.lua")
-    coroutine.yield(3,"mapreduce/test.lua")
-    coroutine.yield(4,"mapreduce/utils.lua")
+  taskfn = function(emit)
+    emit(1,"mapreduce/server.lua")
+    emit(2,"mapreduce/worker.lua")
+    emit(3,"mapreduce/test.lua")
+    emit(4,"mapreduce/utils.lua")
   end
 }
 ```
@@ -145,24 +152,33 @@ return {
 }
 ```
   
-- **reducefn.lua** is the script which implements the reduce function. The
-  **reducefn** field is a function which receives a pair `(key,values)` where the
-  `key` is one of the emitted keys, and the `values` is a Lua array (table with
-  integer and sequential keys starting at 1) with all the available map values
-  for the given key. The system could reuse the reduce function several times,
-  so, it must be idempotent. The reduce results will be grouped following the
-  partition function. For each possible partition, a GridFS file will be created
-  in a collection called `dbname_fs` where dbname is the database name defined
-  above.
+- **reducefn.lua** is the script which implements the reduce and the combiner
+  function. The function receives a pair `(key,values)` and the `emit` function.
+  The `key` is one of the emitted keys at map function, and the `values` is a
+  Lua array (table with integer and sequential keys starting at 1) with all the
+  available map values for the given key. The reduce results will be grouped
+  following the partition function. For each possible partition, an intermediate
+  file will be created in the given `storage` option. In this case, the reduce
+  function is **associative**, **commutative** and **idempotent**, so this
+  properties are indicated in the returned table. Combiner function always must
+  to accomplish this properties, so in this case is possible to use the same
+  combiner and reduce functions.
 
 ```Lua
+local reducefn = function(key,values,emit)
+  local count=0
+  for _,v in ipairs(values) do count = count + v end
+  emit(count)
+end
 return {
   init = function() end,
-  reducefn = function(key,values)
-    local count=0
-    for _,v in ipairs(values) do count = count + v end
-    return count
-  end
+  reducefn = reducefn,
+  combinerfn = reducefn,
+  -- This three properties are true for this reduce function.
+  -- Combiners always must to fulfill this properties.
+  associative_reducer = true,
+  commutative_reducer = true,
+  idempotent_reducer  = true,
 }
 ```
 
@@ -187,3 +203,45 @@ return {
   end
 }
 ```
+
+#### Execution of WordCount
+
+Example shell-scripts are available at the repository, which execute WordCount
+task. Their content is:
+
+**execute_example_worker.sh**
+
+```
+#!/bin/bash
+lua execute_worker.lua localhost wordcount
+```
+
+**execute_example_server.sh**
+
+```
+#!/bin/bash
+lua execute_server.lua localhost wordcount \
+    examples.WordCount.taskfn \
+    examples.WordCount.mapfn \
+    examples.WordCount.partitionfn \
+    examples.WordCount.reducefn \
+    examples.WordCount.finalfn \
+    examples.WordCount.reducefn $@
+```
+
+#### All task in one script
+
+It is possible to put all this modules together in one script. The
+`examples/WordCount/init.lua` scripts is an example of how to do that. In this
+case, the execution of the server will be done by the following shell-script:
+
+```
+lua execute_server.lua localhost wordcount \
+    examples.WordCount \
+    examples.WordCount \
+    examples.WordCount \
+    examples.WordCount \
+    examples.WordCount \
+    examples.WordCount $@
+```
+
