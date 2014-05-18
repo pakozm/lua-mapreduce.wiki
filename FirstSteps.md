@@ -31,10 +31,11 @@ Two Lua scripts have been prepared for fast running of the software.
     1. The connection string, as above.
     2. The name of the database where the work will be done, as above.
 
-A simple word-count example is available in the repository. There are two
-shell-scripts: `execute_server_example.sh` and `execute_worker_example.sh`;
-which are ready to run the word-count example in only one machine, with one or
-more worker instances. The execution of the example looks like this:
+A simple word-count example is available in the repository at
+`mapreduce/examples/WordCount` path. There are two shell-scripts:
+`execute_server_example.sh` and `execute_worker_example.sh`; which are ready to
+run the word-count example in only one machine, with one or more worker
+instances. The execution of the example looks like this:
 
 **SERVER** execute only one.
 ```
@@ -74,8 +75,8 @@ $ ./execute_example_worker.sh
 ### MapReduce task example: word-count
 
 The example is composed by one Lua module for each of the MapReduce functions,
-and are available at the directory `examples/WordCount/`. All the modules has
-the same structure, they return a Lua table with two fields:
+and are available at the directory `mapreduce/examples/WordCount/`. All the
+modules has the same structure, they return a Lua table with two fields:
 
 - **init** function, which receives a table of arguments and allows to configure
   your module options, in case that you need any option.
@@ -221,28 +222,28 @@ lua execute_worker.lua localhost wordcount
 ```
 #!/bin/bash
 lua execute_server.lua localhost wordcount \
-    examples.WordCount.taskfn \
-    examples.WordCount.mapfn \
-    examples.WordCount.partitionfn \
-    examples.WordCount.reducefn \
-    examples.WordCount.finalfn \
-    examples.WordCount.reducefn $@
+    mapreduce.examples.WordCount.taskfn \
+    mapreduce.examples.WordCount.mapfn \
+    mapreduce.examples.WordCount.partitionfn \
+    mapreduce.examples.WordCount.reducefn \
+    mapreduce.examples.WordCount.finalfn \
+    mapreduce.examples.WordCount.reducefn $@
 ```
 
 #### All task in one script
 
 It is possible to put all this modules together in one script. The
-[examples/WordCount/init.lua](https://github.com/pakozm/lua-mapreduce/blob/master/examples/WordCount/init.lua)
+[examples/WordCount/init.lua](https://github.com/pakozm/lua-mapreduce/blob/master/mapreduce/examples/WordCount/init.lua)
 scripts is an example of how to do that. In this case, the execution of the
 server will be done by the following shell-script:
 
 ```
 lua execute_server.lua localhost wordcount \
-    examples.WordCount \
-    examples.WordCount \
-    examples.WordCount \
-    examples.WordCount \
-    examples.WordCount \
-    examples.WordCount $@
+    mapreduce.examples.WordCount \
+    mapreduce.examples.WordCount \
+    mapreduce.examples.WordCount \
+    mapreduce.examples.WordCount \
+    mapreduce.examples.WordCount \
+    mapreduce.examples.WordCount $@
 ```
 
