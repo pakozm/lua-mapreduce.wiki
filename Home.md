@@ -5,7 +5,7 @@ Before starting with this tool you need to be confident with the
 
 Lua-MapReduce allows the description of distributed computations following
 the MapReduce model. It is based in [Lua 5.2](http://www.lua.org) and
-the MongoDB driver [luamongo 0.4](https://github.com/moai/luamongo).
+the MongoDB driver [luamongo 0.5](https://github.com/moai/luamongo).
 
 0. [Home](Home)
 1. [The basis](TheBasis)
